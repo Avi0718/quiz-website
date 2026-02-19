@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Science Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1b2a;
+    --card: #112237;
+    --ink: #e8f4f8;
+    --muted: #7fa8c0;
+    --accent: #00c9a7;
+    --accent-light: #00c9a715;
+    --green: #00e676;
+    --green-light: #00e67618;
+    --red: #ff5370;
+    --red-light: #ff537018;
+    --border: #1e3a52;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px 60px;
+    color: var(--ink);
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 720px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  header .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #0d1b2a;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 100px;
+    height: 6px;
+    margin-bottom: 36px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 100px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .question-card:nth-child(1) { animation-delay: 0.1s; }
+  .question-card:nth-child(2) { animation-delay: 0.2s; }
+  .question-card:nth-child(3) { animation-delay: 0.3s; }
+  .question-card:nth-child(4) { animation-delay: 0.4s; }
+  .question-card:nth-child(5) { animation-delay: 0.5s; }
+
+  .question-num {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    margin-bottom: 22px;
+    color: var(--ink);
+  }
+
+  .options {
+    display: grid;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #0d1b2a;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    transform: translateX(4px);
+  }
+
+  .option input[type="radio"] {
+    display: none;
+  }
+
+  .option .dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 10px;
+    color: transparent;
+  }
+
+  .option.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .option.selected .dot {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0d1b2a;
+  }
+
+  .option.correct {
+    border-color: var(--green);
+    background: var(--green-light);
+  }
+
+  .option.correct .dot {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+
+  .option.wrong {
+    border-color: var(--red);
+    background: var(--red-light);
+    opacity: 0.7;
+  }
+
+  .option.wrong .dot {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+  }
+
+  .option.reveal-correct {
+    border-color: var(--green);
+    background: var(--green-light);
+  }
+
+  .option.reveal-correct .dot {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+
+  .submit-wrap {
+    text-align: center;
+    margin-top: 32px;
+    animation: fadeUp 0.5s 0.6s ease both;
+  }
+
+  .btn-submit {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 16px 56px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(0,201,167,0.35);
+    letter-spacing: 0.3px;
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,201,167,0.4);
+  }
+
+  .btn-submit:active {
+    transform: translateY(0);
+  }
+
+  .btn-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  #result-panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px 32px;
+    margin-top: 24px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.5s ease;
+  }
+
+  #result-panel .score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #0d1b2a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 32px rgba(0,201,167,0.3);
+  }
+
+  .score-circle .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    line-height: 1;
+  }
+
+  .score-circle .score-label {
+    font-size: 11px;
+    opacity: 0.85;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  #result-panel h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+  }
+
+  #result-panel p {
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .btn-retry {
+    background: transparent;
+    color: var(--accent);
+    border: 2px solid var(--accent);
+    padding: 12px 40px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-retry:hover {
+    background: var(--accent);
+    color: white;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="badge">Science Quiz</div>
+    <h1>Science<br>Challenge</h1>
+    <p>Answer all 5 questions, then submit to see your score.</p>
+  </header>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+
+  <div id="quiz-form"></div>
+
+  <div class="submit-wrap">
+    <button class="btn-submit" id="btn-submit" onclick="submitQuiz()">Submit Answers</button>
+  </div>
+
+  <div id="result-panel">
+    <div class="score-circle">
+      <span class="score-num" id="score-num">0/5</span>
+      <span class="score-label">Score</span>
+    </div>
+    <h2 id="result-title">Well done!</h2>
+    <p id="result-msg">Review the answers highlighted above.</p>
+    <button class="btn-retry" onclick="resetQuiz()">Try Again</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "What is the powerhouse of the cell?",
+    options: ["Nucleus", "Ribosome", "Mitochondria", "Golgi apparatus"],
+    answer: 2
+  },
+  {
+    text: "Which gas do plants absorb from the atmosphere during photosynthesis?",
+    options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
+    answer: 2
+  },
+  {
+    text: "What is the atomic number of Carbon?",
+    options: ["4", "6", "8", "12"],
+    answer: 1
+  },
+  {
+    text: "Which law states that for every action there is an equal and opposite reaction?",
+    options: ["Newton's First Law", "Newton's Second Law", "Newton's Third Law", "Law of Gravitation"],
+    answer: 2
+  },
+  {
+    text: "What is the speed of light in a vacuum (approximately)?",
+    options: ["3 × 10⁶ m/s", "3 × 10⁸ m/s", "3 × 10¹⁰ m/s", "3 × 10⁴ m/s"],
+    answer: 1
+  }
+];
+
+function buildQuiz() {
+  const form = document.getElementById('quiz-form');
+  form.innerHTML = '';
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `q${qi}`;
+    card.innerHTML = `
+      <div class="question-num">Question ${qi + 1} of ${questions.length}</div>
+      <div class="question-text">${q.text}</div>
+      <div class="options" id="opts-${qi}">
+        ${q.options.map((opt, oi) => `
+          <label class="option" id="opt-${qi}-${oi}" onclick="selectOption(${qi}, ${oi})">
+            <input type="radio" name="q${qi}" value="${oi}">
+            <span class="dot">✓</span>
+            <span>${opt}</span>
+          </label>
+        `).join('')}
+      </div>
+    `;
+    form.appendChild(card);
+  });
+  updateProgress();
+}
+
+function selectOption(qi, oi) {
+  questions[qi].options.forEach((_, i) => {
+    document.getElementById(`opt-${qi}-${i}`).classList.remove('selected');
+  });
+  document.getElementById(`opt-${qi}-${oi}`).classList.add('selected');
+  updateProgress();
+}
+
+function updateProgress() {
+  let answered = 0;
+  questions.forEach((_, qi) => {
+    const opts = document.querySelectorAll(`#opts-${qi} .option.selected`);
+    if (opts.length > 0) answered++;
+  });
+  const pct = (answered / questions.length) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function submitQuiz() {
+  let answered = 0;
+  let score = 0;
+
+  questions.forEach((q, qi) => {
+    const selected = document.querySelector(`#opts-${qi} .option.selected`);
+    if (selected) answered++;
+  });
+
+  if (answered < questions.length) {
+    alert('Please answer all questions before submitting!');
+    return;
+  }
+
+  questions.forEach((q, qi) => {
+    const selected = document.querySelector(`#opts-${qi} .option.selected`);
+    const selectedIdx = parseInt(selected.id.split('-')[2]);
+
+    q.options.forEach((_, oi) => {
+      const opt = document.getElementById(`opt-${qi}-${oi}`);
+      opt.style.pointerEvents = 'none';
+      opt.style.cursor = 'default';
+      opt.classList.remove('selected');
+    });
+
+    if (selectedIdx === q.answer) {
+      score++;
+      document.getElementById(`opt-${qi}-${selectedIdx}`).classList.add('correct');
+    } else {
+      document.getElementById(`opt-${qi}-${selectedIdx}`).classList.add('wrong');
+      document.getElementById(`opt-${qi}-${q.answer}`).classList.add('reveal-correct');
+    }
+  });
+
+  document.getElementById('progress-bar').style.width = '100%';
+  document.getElementById('btn-submit').disabled = true;
+
+  const panel = document.getElementById('result-panel');
+  document.getElementById('score-num').textContent = `${score}/5`;
+
+  const titles = ["Keep Practicing!", "Good Effort!", "Not Bad!", "Great Job!", "Excellent!", "Perfect Score!"];
+  const msgs = [
+    "Don't give up — review your notes and try again.",
+    "You're getting there! A little more study will help.",
+    "Solid attempt! A couple more reviews and you'll ace it.",
+    "You did well! Almost there.",
+    "Impressive performance! Just one slip.",
+    "Outstanding! You got every question right!"
+  ];
+  document.getElementById('result-title').textContent = titles[score];
+  document.getElementById('result-msg').textContent = msgs[score];
+
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetQuiz() {
+  document.getElementById('result-panel').style.display = 'none';
+  document.getElementById('btn-submit').disabled = false;
+  buildQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
